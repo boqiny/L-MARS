@@ -1,14 +1,16 @@
 # L-MARS
 
-**L-MARS** stands for **Legal Multi-Agent Workflow with Orchestrated Reasoning and Agentic Search**.
+**L-MARS: Legal Multi-Agent System with Agentic Search and Citation-Faithfulness Audit**
 
-📄 **Paper:** [L-MARS: Legal Multi-Agent Workflow with Orchestrated Reasoning and Agentic Search](https://arxiv.org/abs/2509.00761)
+> Accepted as a poster at the **ICML 2026 AI4Law Workshop**.
+
+📄 **Paper:** [L-MARS: Legal Multi-Agent System with Agentic Search and Citation-Faithfulness Audit](https://arxiv.org/abs/2509.00761)
 
 🤗 **Dataset:** [LegalSearchQA](https://huggingface.co/datasets/boqiny/LegalSearchQA)
 
-L-MARS is a multi-agent legal question answering system designed for grounded answers over **current** legal information. It combines structured query decomposition, agentic web search, evidence filtering, and cited answer synthesis. The project also includes optional local retrieval over user-provided documents and CourtListener integration for case-law search.
+L-MARS is a multi-agent legal question answering system designed for grounded answers over **current** legal information. It combines structured query decomposition, agentic web search, evidence filtering, and cited answer synthesis, and it is audited claim by claim on whether each cited source is reachable and actually supports the answer. The project also includes optional local retrieval over user-provided documents and CourtListener integration for case-law search.
 
-![workflow](https://github.com/user-attachments/assets/c047aa4d-7d29-4a2d-bf32-e34a00d7058d)
+![L-MARS: Simple Mode, and Multi-Turn Mode with the Judge Agent and optional Faith-Search repair step](assets/workflow.png)
 
 ## What L-MARS does
 
@@ -25,19 +27,27 @@ The system can use the following evidence sources:
 
 ## Pipeline overview
 
-1. **Query Agent** parses the question into structured search intents.
+1. **Query Agent** parses the question into structured search intents (intent, jurisdiction, date scope).
 2. **Search Agent** retrieves evidence from the enabled sources.
-3. **Judge Agent** checks whether the evidence is sufficient and flags missing information.
-4. **Summary Agent** writes the final answer with citations and rationale.
+3. **Judge Agent** checks whether the evidence is sufficient (factual support, jurisdiction match, temporal specificity, contradiction) and flags missing information for the next turn.
+4. **Summary Agent** writes the final answer with inline citations and rationale.
+
+## Citation-faithfulness audit
+
+Beyond picking the right answer, L-MARS is audited on whether the source each claim cites is reachable and entails the claim. A **VerifyAgent** decomposes an answer into atomic claims and labels each claim against its cited source with a six-class taxonomy: `supported`, `partially_supported`, `unsupported`, `citation_unreachable`, `no_citation`, and `verifier_error`. Claims are scored with strict-ALCE precision and recall under **cross-provider judging**, where the answerer and the verifier come from different model families so a model does not grade its own output.
+
+**Faith-Search** is an optional post-draft step that re-verifies each claim, then repairs an unreachable citation with a newly retrieved source or drops it rather than keep a broken one.
+
+Here "faithfulness" means citation reachability plus snippet-level entailment. This is narrower than doctrinal validity, which would also ask whether the cited authority is still good law.
 
 ## Evaluation
 
 The paper evaluates L-MARS on two settings:
 
-- **LegalSearchQA**: a 50-question benchmark that requires post-training, time-sensitive legal knowledge.
-- **Bar Exam QA**: a reasoning-focused benchmark where retrieval provides only limited gains.
+- **Bar Exam QA** (stratified 100-question audit): a reasoning-focused benchmark where retrieval barely moves accuracy, used to audit citation faithfulness claim by claim.
+- **LegalSearchQA** (50-question case study): time-sensitive questions that require 2024-2026 legal knowledge, used for external validity.
 
-Reported metrics in the paper focus on **accuracy**. The benchmark is designed for grounded legal QA rather than classification metrics such as micro F1.
+The headline result is about citation faithfulness rather than accuracy. On Bar Exam, answer accuracy stays flat across retrieval settings, while the multi-turn judge loop lifts strict citation F1 from 0.13 (naive RAG) to 0.25 and cuts the no-citation rate from 34% to 13%. Faith-Search drops the unreachable-citation rate below 1%. All comparisons are reported as relative deltas under one fixed verifier; a blinded human pass is used as a stress test rather than as ground truth.
 
 ## Installation
 
@@ -109,13 +119,11 @@ python eval/run_eval.py \
 If you use L-MARS in your research, please cite:
 
 ```bibtex
-@misc{wang2025lmarslegalmultiagentworkflow,
-  title={L-MARS: Legal Multi-Agent Workflow with Orchestrated Reasoning and Agentic Search},
-  author={Ziqi Wang and Boqin Yuan},
-  year={2025},
-  eprint={2509.00761},
-  archivePrefix={arXiv},
-  primaryClass={cs.AI},
+@inproceedings{yuan2026lmars,
+  title={L-MARS: Legal Multi-Agent System with Agentic Search and Citation-Faithfulness Audit},
+  author={Boqin Yuan and Ziqi Wang},
+  booktitle={ICML 2026 Workshop on AI for Law (AI4Law)},
+  year={2026},
   url={https://arxiv.org/abs/2509.00761},
 }
 ```
