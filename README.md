@@ -119,11 +119,13 @@ python eval/run_eval.py \
 If you use L-MARS in your research, please cite:
 
 ```bibtex
-@inproceedings{yuan2026lmars,
-  title={L-MARS: Legal Multi-Agent System with Agentic Search and Citation-Faithfulness Audit},
-  author={Boqin Yuan and Ziqi Wang},
-  booktitle={ICML 2026 Workshop on AI for Law (AI4Law)},
-  year={2026},
-  url={https://arxiv.org/abs/2509.00761},
+@misc{yuan2026lmarslegalmultiagentagentic,
+      title={L-MARS: Legal Multi-Agent System with Agentic Search and Citation-Faithfulness Audit}, 
+      author={Boqin Yuan and Ziqi Wang},
+      year={2026},
+      eprint={2509.00761},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2509.00761}, 
 }
 ```
